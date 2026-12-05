@@ -107,22 +107,26 @@
   const pwgen = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", v = crypto.getRandomValues(new Uint8Array(10)); return [...v].map((x) => a[x % a.length]).join(""); };
 
   /* ---------- authentification ---------- */
+  function loginError(m) { $("#lg").hidden = false; $("#app").hidden = true; $("#lge").textContent = m; console.error(m); }
   async function start() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { $("#lg").hidden = false; $("#app").hidden = true; return; }
-    const { data: ok } = await sb.rpc("rh_devenir_admin");
-    if (!ok) { await sb.auth.signOut(); $("#lg").hidden = false; $("#lge").textContent = "Ce compte n’est pas administrateur."; return; }
-    $("#lg").hidden = true; $("#app").hidden = false;
-    S.email = session.user.email; $("#avi").textContent = (S.email || "A")[0].toUpperCase();
-    await loadBase();
-    $("#per").value = S.mois;
-    $("#nav").innerHTML = NAV.map((n) => '<button data-t="' + n[0] + '">' + ic(n[1]) + "<span>" + n[2] + "</span></button>").join("");
-    show();
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { $("#lg").hidden = false; $("#app").hidden = true; return; }
+      const r = await sb.rpc("rh_devenir_admin");
+      if (r.error) return loginError("Base non prête : " + r.error.message + " (le script schema.sql a-t-il été exécuté en entier ?)");
+      if (!r.data) { await sb.auth.signOut(); return loginError("Ce compte n’est pas administrateur."); }
+      $("#lg").hidden = true; $("#app").hidden = false;
+      S.email = session.user.email; $("#avi").textContent = (S.email || "A")[0].toUpperCase();
+      await loadBase();
+      $("#per").value = S.mois;
+      $("#nav").innerHTML = NAV.map((n) => '<button data-t="' + n[0] + '">' + ic(n[1]) + "<span>" + n[2] + "</span></button>").join("");
+      show();
+    } catch (e) { loginError("Erreur au chargement : " + (e && e.message ? e.message : e)); }
   }
   $("#lgf").onsubmit = async (e) => {
     e.preventDefault(); $("#lge").textContent = "";
     const { error } = await sb.auth.signInWithPassword({ email: $("#lgm").value.trim(), password: $("#lgp").value });
-    if (error) { $("#lge").textContent = "E-mail ou mot de passe incorrect."; return; }
+    if (error) { $("#lge").textContent = /confirm/i.test(error.message) ? "Compte non confirmé : dans Supabase, cochez Auto Confirm User." : "E-mail ou mot de passe incorrect (" + error.message + ")."; return; }
     $("#lgp").value = ""; start();
   };
   $("#lo").onclick = async () => { await sb.auth.signOut(); location.reload(); };
