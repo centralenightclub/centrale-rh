@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Centrale RH — Administration</title>
+<link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" hidden>
+ <div id="shell">
+  <aside id="side">
+   <div class="brand"><img src="logo.jpg" alt="Logo"><div><b>Centrale RH</b><small>Night Club</small></div></div>
+   <div id="nav" class="sn"></div>
+   <div class="secure"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Données sécurisées<br><small>Confidentialité garantie</small></span></div>
+  </aside>
+  <div id="page">
+   <div id="tb"><div><h1 id="pgt"></h1><p id="pgs"></p></div><span class="sp"></span>
+    <label>Période <input id="per" type="month"></label>
+    <div class="av"><i id="avi">A</i><span>Administrateur</span></div>
+    <button class="btn" id="lo">Déconnexion</button></div>
+   <div id="main"></div>
+  </div>
+ </div>
+</div>
+<div id="pa"></div>
+<div id="lg">
+ <div class="lgb"><img src="logo.jpg" alt="">
+  <h2>Centrale Night Club</h2><div style="text-align:center;color:var(--mut);font-size:13px;margin:-8px 0 14px">Administration RH</div>
+  <form id="lgf"><input id="lgm" type="email" placeholder="Adresse e-mail" autocomplete="username" required><input id="lgp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><div id="lge"></div><button class="btn p" type="submit">Se connecter</button></form>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

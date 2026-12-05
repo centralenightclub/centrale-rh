@@ -1,0 +1,11 @@
+{
+  "name": "Centrale RH — Mon espace",
+  "short_name": "Centrale RH",
+  "start_url": "espace.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e4edff",
+  "theme_color": "#2563eb",
+  "lang": "fr",
+  "icons": [{ "src": "logo.jpg", "sizes": "400x400", "type": "image/jpeg", "purpose": "any" }]
+}
