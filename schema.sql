@@ -556,3 +556,6 @@ grant execute on function public.rh_etat(), public.rh_login(text,text), public.r
 grant execute on function public.rh_devenir_admin(), public.rh_ajouter_admin(text), public.rh_compte_creer(text,text,text),
   public.rh_diagnostic_reseau(), public.rh_ip_ajouter_courante(), public.rh_paie_mois(text),
   public.rh_cloturer_mois(text), public.rh_rouvrir_mois(text), public.rh_marquer(text,date,text) to authenticated;
+
+-- Nécessaire : la contrainte CHECK sur rh_parametres.ips appelle cette fonction avec les droits de l utilisateur
+grant execute on function public.rh_ips_valides(text[]) to authenticated;

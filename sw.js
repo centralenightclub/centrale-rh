@@ -1,5 +1,5 @@
 // Service worker minimal : réseau d'abord pour les fichiers du site (jamais les appels Supabase), cache en secours hors-ligne.
-const C = "centrale-rh-v1";
+const C = "centrale-rh-v3";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {

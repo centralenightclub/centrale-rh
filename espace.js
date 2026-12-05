@@ -16,18 +16,21 @@
   const F = (n) => Math.round(+n || 0).toLocaleString("fr-FR");
   const MN = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], JN = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   const moisLabel = (m) => MN[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
-  const put = (h) => { root.innerHTML = '<div class="esp">' + h + "</div>"; };
+  const put = (h) => { root.innerHTML = '<div class="esp">' + h + "</div>"; if (window.RHTheme) window.RHTheme.paint(); };
   const rpc = async (n, a) => { try { const r = await sb.rpc(n, a); return r.error ? { ok: false, msg: "Erreur de connexion, réessayez." } : r.data || {}; } catch (e) { return { ok: false, msg: "Pas de connexion Internet." }; } };
 
-  const brand = '<div class="brand"><img src="logo.jpg" alt=""><b>Centrale RH</b></div>';
+  const brand = '<div class="brand"><img src="logo.png" alt=""><b>Centrale RH</b></div>';
 
   function wifiView(m) {
     put('<div class="wifi">' + brand + '<div class="big">📶</div><h2>Wi-Fi du club requis</h2><p>' + esc(m || "Connectez-vous au Wi-Fi du Centrale Night Club (et non à la 4G/5G), puis réessayez.") + '</p><button class="pr" id="rt">Réessayer</button>' + (tok ? '<button class="sc" id="lo" style="margin-top:10px">Se déconnecter</button>' : "") + "</div>");
     $("#rt").onclick = () => (tok ? load() : loginView());
+    if ($("#fm")) $("#fm").onclick = async () => { if (busy || !confirm("Fermer la soirée ? Tous les employés encore présents seront pointés en départ maintenant.")) return; busy = true;
+      const x = await rpc("rh_moi_fermer", { p_jeton: tok }); busy = false;
+      if (x.code === "session") return logout(true); msg = x.msg || "Erreur, réessayez."; await load(); };
     if ($("#lo")) $("#lo").onclick = () => logout();
   }
   function loginView(m) {
-    put('<div class="lg"><img src="logo.jpg" alt=""><h1>Mon espace</h1><p>Connectez-vous avec l’identifiant remis par votre responsable.<br><small>Disponible uniquement sur le Wi-Fi du club.</small></p><input id="u" placeholder="Identifiant" autocomplete="username" autocapitalize="none" autocorrect="off"><input id="p" type="password" placeholder="Mot de passe" autocomplete="current-password"><div class="er" id="er">' + esc(m || "") + '</div><button class="pr" id="go">Se connecter</button><p style="margin-top:22px">🔒 Données sécurisées et confidentielles</p></div>');
+    put('<div class="lg"><img src="logo.png" alt=""><h1>Mon espace</h1><p>Connectez-vous avec l’identifiant remis par votre responsable.<br><small>Disponible uniquement sur le Wi-Fi du club.</small></p><input id="u" placeholder="Identifiant" autocomplete="username" autocapitalize="none" autocorrect="off"><input id="p" type="password" placeholder="Mot de passe" autocomplete="current-password"><div class="er" id="er">' + esc(m || "") + '</div><button class="pr" id="go">Se connecter</button><p style="margin-top:22px">🔒 Données sécurisées et confidentielles</p><button class="th" data-theme-btn type="button" style="margin:0 auto"></button></div>');
     const go = async () => { const b = $("#go"); b.disabled = true; const x = await rpc("rh_login", { p_identifiant: $("#u").value, p_mdp: $("#p").value }); b.disabled = false;
       if (x.code === "reseau") return wifiView(x.msg);
       if (!x.ok) { $("#er").textContent = x.msg || "Erreur, réessayez."; return; }
@@ -70,7 +73,7 @@
   function render() {
     if (!D) return;
     const P = D.paie, cur = D.mois === D.aujourdhui.slice(0, 7), y = +D.mois.slice(0, 4), m = +D.mois.slice(5, 7);
-    const top = '<div class="top"><div><h1>Bonjour, ' + esc(prenom(D.nom)) + ' 👋</h1><div class="mu">' + esc(D.fonction || "") + " · service " + D.horaire.debut + " → " + D.horaire.fin + '</div></div><div class="av">' + esc(D.nom.trim().charAt(0).toUpperCase()) + "</div></div>";
+    const top = '<div class="top"><div><h1>Bonjour, ' + esc(prenom(D.nom)) + ' 👋</h1><div class="mu">' + esc(D.fonction || "") + " · service " + D.horaire.debut + " → " + D.horaire.fin + '</div></div><button class="th" data-theme-btn type="button"></button><div class="av">' + esc(D.nom.trim().charAt(0).toUpperCase()) + "</div></div>";
     const mn = '<div class="mn"><button class="sc" id="mp">‹</button><b>' + moisLabel(D.mois) + '</b><button class="sc" id="mx"' + (cur ? " disabled" : "") + ">›</button></div>";
     let h = "";
     if (tab === "home") {
@@ -80,6 +83,7 @@
         '<div class="st"><div><b>' + P.jours_travailles + "/" + P.jours_prevus + "</b><span>Jours travaillés</span></div><div><b>" + P.retards + "</b><span>Retards</span></div><div><b>" + P.absences + "</b><span>Absences</span></div></div>" +
         '<div class="cd"><h2>Pointage</h2><div style="margin-bottom:10px"><span class="chip pill ' + (net ? "ok" : "ko") + '" id="net">' + (net ? "● Wi-Fi du club reconnu" : "✕ Hors du Wi-Fi du club") + '</span> <span class="mu">' + (pt ? "Arrivée " + pt.arrivee + (pt.depart ? " · départ " + pt.depart : "") + (pt.retard ? " (retard)" : "") : "Pas encore pointé aujourd’hui") + "</span></div>" +
         '<button class="pr" id="pa"' + (canIn && net ? "" : " disabled") + '>Je suis arrivé(e)</button><button class="sc" id="pd" style="margin-top:8px"' + (canOut && net ? "" : " disabled") + '>Je pars</button><div class="ms" id="ms">' + esc(msg) + "</div></div>" +
+        (D.peut_fermer ? '<div class="cd"><h2>Fermeture de la soirée</h2><p class="mu" style="margin:0 0 10px">Enregistre le départ de tous les employés encore présents, à l’heure actuelle.</p><button class="sc" id="fm" style="color:#c0262d;border-color:#c0262d"' + (net ? "" : " disabled") + '>🔒 Fermer la soirée</button></div>' : "") +
         '<div class="cd"><h2>Détail de mon salaire</h2>' + payLines(P) + "</div>";
     } else if (tab === "mois") {
       h = top + mn + '<div class="cd"><h2>Mes jours de travail</h2>' + (P.jours.map((x) => { const l = LB[x.st], w = new Date(x.jour + "T12:00:00").getDay();
@@ -94,7 +98,7 @@
         (D.bulletins.length ? '<div class="cd noprint"><h2>Mes fiches clôturées</h2>' + D.bulletins.map((b) => '<div class="bl" data-m="' + b.mois + '"><span>' + moisLabel(b.mois) + "</span><b>" + F(b.net) + " F</b></div>").join("") + "</div>" : "");
     } else {
       h = top + '<div class="cd"><h2>Mon profil</h2><div class="row"><span>Nom</span><b>' + esc(D.nom) + '</b></div><div class="row"><span>Matricule</span><b>' + esc(D.matricule) + '</b></div><div class="row"><span>Fonction</span><b>' + esc(D.fonction || "—") + '</b></div><div class="row"><span>Horaire de pointage</span><b>' + D.horaire.debut + " → " + D.horaire.fin + '</b></div><div class="row"><span>Tolérance</span><b>' + D.horaire.tolerance + " min</b></div></div>" +
-        '<div class="cd"><h2>Changer mon mot de passe</h2>' + (D.provisoire ? '<p class="mu" style="color:#a16207">Votre mot de passe est provisoire : choisissez-en un nouveau.</p>' : "") + '<input id="o" type="password" placeholder="Mot de passe actuel" autocomplete="current-password"><input id="n" type="password" placeholder="Nouveau mot de passe (8 caractères min.)" autocomplete="new-password"><button class="pr" id="cp">Enregistrer</button><div class="ms" id="ms2"></div></div>' +
+        '<div class="cd"><h2>Changer mon mot de passe</h2>' + (D.provisoire ? '<p class="mu" style="color:#a16207">Votre mot de passe est provisoire : choisissez-en un nouveau.</p>' : "") + '<input id="o" type="password" placeholder="Mot de passe actuel" autocomplete="current-password"><input id="n" type="password" placeholder="Nouveau mot de passe (6 caractères min.)" autocomplete="new-password"><button class="pr" id="cp">Enregistrer</button><div class="ms" id="ms2"></div></div>' +
         '<div class="cd"><h2>Installer sur mon téléphone</h2><p class="mu" style="margin:0">Ouvrez le menu de votre navigateur puis « Ajouter à l’écran d’accueil » pour retrouver l’application comme une icône.</p></div><button class="sc" id="lo">Se déconnecter</button><div style="height:12px"></div>';
     }
     h += '<div class="tabs"><button data-t="home" class="' + (tab === "home" ? "on" : "") + '">🏠<br>Accueil</button><button data-t="mois" class="' + (tab === "mois" ? "on" : "") + '">📅<br>Mon mois</button><button data-t="paie" class="' + (tab === "paie" ? "on" : "") + '">🧾<br>Fiche de paie</button><button data-t="prof" class="' + (tab === "prof" ? "on" : "") + '">👤<br>Profil</button></div>';
